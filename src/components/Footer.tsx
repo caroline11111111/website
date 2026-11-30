@@ -2,7 +2,7 @@ import React from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import {useTheme,themeToCssVars} from '../context/ThemeContext';
 
-export const Footer: React.FC = () => {
+export const Footer: React.FC<{onNavigatePolicy?:()=>void}> = ({onNavigatePolicy}) => {
   const { language: lang, setLanguage: setLang } = useLanguage();
   const { currentTheme } = useTheme();
 
@@ -25,6 +25,7 @@ export const Footer: React.FC = () => {
             简体中文
           </button>
         </div>
+        <button onClick={onNavigatePolicy} className="underline underline-offset-4 text-xs">{lang==='zh'?'网站政策':'Store Policies'}</button>
       </div>
     </footer>
   );
