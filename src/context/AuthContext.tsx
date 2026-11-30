@@ -85,10 +85,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const login = async (email: string, pass: string) => {
     const { data, error } = await supabase.auth.signInWithPassword({ email, password: pass });
     if (error) throw error;
+    if (!data.session) throw new Error('Sign-in succeeded but no session was returned. Please try again.');
     if (await rejectAdminAccount()) {
       setSession(null);
       throw new Error('This is a backend administrator account. Please use the Admin Portal to sign in.');
     }
+    // Commit the returned session to React state instead of relying only on the
+    // asynchronous onAuthStateChange callback to update the storefront.
+    setSession(data.session);
   };
 
   const register = async (name: string, email: string, pass: string, phone: string, address?: string) => {
