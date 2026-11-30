@@ -39,7 +39,7 @@ export function WhatsAppButton(){
    }
   }catch{}
   const mobile=window.matchMedia('(max-width: 767px)').matches;
-  setPosition(clampPosition({x:window.innerWidth-80,y:mobile?24:window.innerHeight-88}));
+  setPosition(clampPosition({x:window.innerWidth-80,y:Math.max(24,window.innerHeight-160)}));
  },[]);
 
  useEffect(()=>{
