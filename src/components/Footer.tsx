@@ -1,14 +1,8 @@
 import React from 'react';
 import { useLanguage } from '../context/LanguageContext';
-import { useCurrency } from '../context/CurrencyContext';
 import {useTheme,themeToCssVars} from '../context/ThemeContext';
 
-interface FooterProps {
-  selectedCurrency: string;
-  onCurrencyChange: (curr: string) => void;
-}
-
-export const Footer: React.FC<FooterProps> = ({ selectedCurrency, onCurrencyChange }) => {
+export const Footer: React.FC = () => {
   const { language: lang, setLanguage: setLang } = useLanguage();
   const { currencies } = useCurrency();
   const { currentTheme } = useTheme();
@@ -33,19 +27,7 @@ export const Footer: React.FC<FooterProps> = ({ selectedCurrency, onCurrencyChan
           </button>
         </div>
 
-        {/* 货币选择器 */}
-        <div className="flex items-center space-x-3">
-          <span className="font-medium">{lang==='zh'?'货币：':'Currency:'}</span>
-          <select
-            value={selectedCurrency}
-            onChange={(e) => onCurrencyChange(e.target.value)}
-            className="bg-white border border-gray-300 rounded px-3 py-1.5 focus:outline-none"
-          >
-            {currencies.filter(c => c.isActive).map(c => (
-              <option key={c.code} value={c.code}>{c.code} ({c.symbol})</option>
-            ))}
-          </select>
-        </div>
+
       </div>
     </footer>
   );
