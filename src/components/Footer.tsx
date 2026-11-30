@@ -4,7 +4,6 @@ import {useTheme,themeToCssVars} from '../context/ThemeContext';
 
 export const Footer: React.FC = () => {
   const { language: lang, setLanguage: setLang } = useLanguage();
-  const { currencies } = useCurrency();
   const { currentTheme } = useTheme();
 
   return (
@@ -26,8 +25,6 @@ export const Footer: React.FC = () => {
             简体中文
           </button>
         </div>
-
-
       </div>
     </footer>
   );
