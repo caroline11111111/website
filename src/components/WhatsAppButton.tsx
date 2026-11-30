@@ -35,10 +35,9 @@ export function WhatsAppButton(){
    const saved=localStorage.getItem(POSITION_KEY);
    if(saved){
     const parsed=JSON.parse(saved) as Position;
-    if(Number.isFinite(parsed.x)&&Number.isFinite(parsed.y)){setPosition(clampPosition(parsed));return;}
+    if(Number.isFinite(parsed.x)&&Number.isFinite(parsed.y)){const adjusted={x:parsed.x,y:parsed.x>window.innerWidth-120&&parsed.y>window.innerHeight-150?Math.max(24,window.innerHeight-160):parsed.y};setPosition(clampPosition(adjusted));return;}
    }
   }catch{}
-  const mobile=window.matchMedia('(max-width: 767px)').matches;
   setPosition(clampPosition({x:window.innerWidth-80,y:Math.max(24,window.innerHeight-160)}));
  },[]);
 
