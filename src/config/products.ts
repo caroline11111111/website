@@ -3,6 +3,7 @@ import { SiteImageItem } from './siteConfig';
 export interface Product {
   id: string;
   name: string;
+  createdAt?: string;
   brand: string;
   category: string;
   categories?: string[];
