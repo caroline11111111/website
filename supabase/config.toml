@@ -38,3 +38,6 @@ allowed_mime_types = ["image/jpeg", "image/png", "image/webp"]
 
 [functions.owner-manage-account-password]
 verify_jwt = true
+
+[functions.manage-account-status]
+verify_jwt = true
