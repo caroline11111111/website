@@ -18,6 +18,8 @@ import {AccountPage} from './components/AccountPage';
 import {MyOrderPage} from './components/MyOrderPage';
 import {LoginPage} from './components/LoginPage';
 import {RegisterPage} from './components/RegisterPage';
+import {ResetPasswordPage} from './components/ResetPasswordPage';
+import {PolicyPage} from './components/PolicyPage';
 import {WhatsAppButton} from './components/WhatsAppButton';
 import {CustomerSupportWidget} from './components/CustomerSupportWidget';
 export function App(){
@@ -46,7 +48,7 @@ export function App(){
   return()=>{alive=false;window.clearInterval(refreshInterval);window.removeEventListener('focus',refreshOnReturn);document.removeEventListener('visibilitychange',refreshOnReturn);void supabase.removeChannel(channel);};
  },[]);
  const logoUrl=branding.logo_path?supabase.storage.from('homepage-media').getPublicUrl(branding.logo_path).data.publicUrl:'';
- const[currentTab,setCurrentTab]=useState('home');const[loginReturnTab,setLoginReturnTab]=useState('home');const openLogin=(returnTo:string=currentTab)=>{setLoginReturnTab(returnTo);setCurrentTab('login');};const[selectedCurrency,setSelectedCurrency]=useState(defaultCurrency);
+ const[currentTab,setCurrentTab]=useState(()=>new URLSearchParams(window.location.search).get('reset-password')==='1'?'resetPassword':'home');const[loginReturnTab,setLoginReturnTab]=useState('home');const openLogin=(returnTo:string=currentTab)=>{setLoginReturnTab(returnTo);setCurrentTab('login');};const[selectedCurrency,setSelectedCurrency]=useState(defaultCurrency);
  useEffect(()=>{setSelectedCurrency(defaultCurrency);},[defaultCurrency]);const[selectedProduct,setSelectedProduct]=useState<Product|null>(null);const[accountSubTab,setAccountSubTab]=useState('profile');const[selectedCartItemIds,setSelectedCartItemIds]=useState<string[]>([]);
  const{items}=useCart();const{user,loading}=useAuth();const totalCartCount=items.reduce((sum,i)=>sum+i.quantity,0);
  const handleSelectProduct=(product:Product)=>{setSelectedProduct(product);setCurrentTab('productDetail');window.scrollTo({top:0,behavior:'smooth'});};
@@ -56,6 +58,8 @@ export function App(){
  <main className="flex-grow">
  {currentTab==='home'&&<div className="space-y-12 pb-16"><Banner/><div className="text-center space-y-2"><h2 className="text-2xl font-light">{homeSectionContent[zh?'zh':'en'].heading}</h2>{homeSectionContent[zh?'zh':'en'].description&&<p className="text-xs text-gray-500 uppercase tracking-widest">{homeSectionContent[zh?'zh':'en'].description}</p>}</div><Slideshow/><div className="text-center"><button onClick={()=>setCurrentTab('shop')} className="px-8 py-3 bg-black text-white rounded-full">{homeSectionContent[zh?'zh':'en'].button_text}</button></div></div>}
  {currentTab==='about'&&<AboutPage/>}
+ {currentTab==='policies'&&<PolicyPage/>}
+ {currentTab==='resetPassword'&&<ResetPasswordPage onComplete={()=>{setCurrentTab('login');window.history.replaceState({},'',window.location.pathname);}}/>}
  {currentTab==='shop'&&<ShopPage selectedCurrency={selectedCurrency} onSelectProduct={handleSelectProduct}/>}
  {currentTab==='productDetail'&&selectedProduct&&<ProductDetailPage product={selectedProduct} selectedCurrency={selectedCurrency} onBack={()=>setCurrentTab('shop')} onGoBag={()=>user?setCurrentTab('bag'):openLogin('bag')} onLogin={()=>openLogin('productDetail')}/>}
  {currentTab==='bag'&&<BagPage selectedCurrency={selectedCurrency} onGoShop={()=>setCurrentTab('shop')} onGoCheckout={(ids)=>{setSelectedCartItemIds(ids);user?setCurrentTab('checkout'):openLogin('checkout');}}/>}
@@ -64,6 +68,6 @@ export function App(){
  {currentTab==='myOrder'&&<MyOrderPage selectedCurrency={selectedCurrency}/>}
  {currentTab==='login'&&<LoginPage onLoginSuccess={()=>setCurrentTab(loginReturnTab)} onNavigateRegister={()=>setCurrentTab('signup')}/>}
  {currentTab==='signup'&&<RegisterPage onRegisterSuccess={()=>setCurrentTab(loginReturnTab)} onNavigateLogin={()=>setCurrentTab('login')}/>}
- </main><Footer/><WhatsAppButton/><CustomerSupportWidget/></div>;
+ </main><Footer onNavigatePolicy={()=>{setCurrentTab('policies');window.scrollTo({top:0,behavior:'smooth'});}}/><WhatsAppButton/><CustomerSupportWidget/></div>;
 }
 export default App;
