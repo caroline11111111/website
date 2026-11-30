@@ -2,7 +2,7 @@ import React,{useEffect,useState} from 'react';
 
 
 const toPlainDecimalString=(value:string|number)=>{const input=String(value).trim();const match=input.match(/^([+-]?)(\\d+)(?:\\.(\\d*))?(?:[eE]([+-]?\\d+))?$/);if(!match)return input;const sign=match[1]||'';const whole=match[2];const fraction=match[3]||'';const exponent=Number(match[4]||0);const digits=whole+fraction;const decimalPosition=whole.length+exponent;if(decimalPosition<=0)return sign+'0.'+'0'.repeat(-decimalPosition)+digits;if(decimalPosition>=digits.length)return sign+digits+'0'.repeat(decimalPosition-digits.length);return sign+digits.slice(0,decimalPosition)+'.'+digits.slice(decimalPosition);};import type {Session} from '@supabase/supabase-js';
-import {supabase} from '../lib/supabase';
+import {supabase} from './lib/supabase';
 import {formatDate,formatDateTime} from '../utils/dateFormat';
 import {PageCanvasEditor} from './PageCanvasEditor';
 import {ProductCardDesignSettings} from './ProductCardDesignSettings';
