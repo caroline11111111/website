@@ -17,12 +17,19 @@ const normalize=(raw:any):ChatConfig=>({...DEFAULT_CONFIG,...raw,faqs:Array.isAr
 export function CustomerSupportWidget(){
  const {language}=useLanguage();const zh=language==='zh';
  const[config,setConfig]=useState<ChatConfig>(DEFAULT_CONFIG);const[phone,setPhone]=useState('+601158892234');const[open,setOpen]=useState(false);const[selected,setSelected]=useState<FaqItem|null>(null);const[loading,setLoading]=useState(true);
- useEffect(()=>{let alive=true;Promise.all([
+ useEffect(()=>{let alive=true;const loadSettings=async()=>{const[chat,wa]=await Promise.all([
   supabase.from('site_settings').select('setting_value').eq('setting_key','storefront_chatbot_settings').maybeSingle(),
   supabase.from('site_settings').select('setting_value').eq('setting_key','whatsapp_support_phone').maybeSingle()
- ]).then(([chat,wa])=>{if(!alive)return;if(chat.data?.setting_value)setConfig(normalize(chat.data.setting_value));const value=(wa.data?.setting_value as {phone?:string}|null)?.phone;if(value)setPhone(value);setLoading(false);});return()=>{alive=false;};},[]);
- useEffect(()=>{const channel=supabase.channel('storefront-chatbot-settings').on('postgres_changes',{event:'*',schema:'public',table:'site_settings',filter:'setting_key=eq.storefront_chatbot_settings'},payload=>{const next=(payload.new as any)?.setting_value;if(next)setConfig(normalize(next));}).subscribe();return()=>{void supabase.removeChannel(channel);};},[]);
- if(!config.enabled||loading)return null;
+ ]);if(!alive)return;if(chat.data?.setting_value)setConfig(normalize(chat.data.setting_value));const value=(wa.data?.setting_value as {phone?:string}|null)?.phone;if(value)setPhone(value);setLoading(false);};void loadSettings();
+  // Realtime is used when available; polling is the fallback because site_settings
+  // may not be included in the project's Realtime publication.
+  const channel=supabase.channel('storefront-chatbot-settings').on('postgres_changes',{event:'*',schema:'public',table:'site_settings',filter:'setting_key=eq.storefront_chatbot_settings'},()=>{void loadSettings();}).subscribe();
+  const refresh=()=>{if(document.visibilityState==='visible')void loadSettings();};
+  window.addEventListener('focus',refresh);document.addEventListener('visibilitychange',refresh);
+  const interval=window.setInterval(()=>{if(document.visibilityState==='visible')void loadSettings();},5000);
+  return()=>{alive=false;window.clearInterval(interval);window.removeEventListener('focus',refresh);document.removeEventListener('visibilitychange',refresh);void supabase.removeChannel(channel);};
+ },[]);
+ if(!config.enabled)return null;
  const digits=phone.replace(/\D/g,'');
  const waUrl=digits?'https://wa.me/'+digits+'?text='+encodeURIComponent(zh?'你好，我需要人工客服协助。':'Hello, I need help from customer support.'):'#';
  const title=zh?config.title_zh:config.title_en;
