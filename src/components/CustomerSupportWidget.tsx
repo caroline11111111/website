@@ -36,6 +36,7 @@ export function CustomerSupportWidget(){
  const subtitle=zh?config.subtitle_zh:config.subtitle_en;
  const greeting=zh?config.greeting_zh:config.greeting_en;
  const fallback=zh?config.fallback_zh:config.fallback_en;
+ const launcherImage=/^data:image\/(png|jpeg|webp|gif);base64,/i.test(config.launcher_image||'')?config.launcher_image:'';
  return <div className="fixed bottom-6 right-6 z-[61] flex flex-col items-end gap-3" style={{fontFamily:'inherit'}}>
   {open&&<section className="w-[min(360px,calc(100vw-24px))] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl" role="dialog" aria-label={title}>
    <header className="px-4 py-4 text-white" style={{backgroundColor:config.launcher_bg}}>
@@ -51,7 +52,7 @@ export function CustomerSupportWidget(){
    </div>
   </section>}
   <button type="button" onClick={()=>{setOpen(value=>!value);setSelected(null);}} aria-label={open?'Close customer support':'Open customer support'} className="group flex h-14 min-w-14 items-center justify-center gap-2 rounded-full px-4 shadow-lg transition hover:scale-[1.03] focus:outline-none focus:ring-4 focus:ring-slate-300" style={{backgroundColor:config.launcher_bg,color:config.launcher_color}}>
-   {config.launcher_image?<img src={config.launcher_image} alt="" className="h-7 w-7 object-contain" aria-hidden="true"/>:config.launcher_icon?<span className="text-2xl leading-none" aria-hidden="true">{config.launcher_icon}</span>:<svg className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 8.4 8.4 0 0 1-4-.99L3 21l1.99-5.5A8.4 8.4 0 0 1 4 11.5 8.5 8.5 0 0 1 12.5 3H13a8.5 8.5 0 0 1 8 8.5Z"/></svg>}<span className="text-sm font-medium">{zh?config.launcher_label_zh:config.launcher_label_en}</span>
+   {launcherImage?<img src={launcherImage} alt="" className="h-7 w-7 object-contain" aria-hidden="true"/>:<svg className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 8.4 8.4 0 0 1-4-.99L3 21l1.99-5.5A8.4 8.4 0 0 1 4 11.5 8.5 8.5 0 0 1 12.5 3H13a8.5 8.5 0 0 1 8 8.5Z"/></svg>}<span className="text-sm font-medium">{zh?config.launcher_label_zh:config.launcher_label_en}</span>
   </button>
  </div>;
 }
