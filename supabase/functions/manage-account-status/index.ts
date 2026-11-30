@@ -62,6 +62,7 @@ Deno.serve(async (req: Request) => {
 
     const adminMap = new Map((adminRows || []).map((row: any) => [row.user_id, row]));
     const adminIds = (adminRows || []).map((row: any) => row.id);
+    const adminIdToUserId = new Map((adminRows || []).map((row: any) => [row.id, row.user_id]));
     const roleMap = new Map<string, string[]>();
     if (adminIds.length) {
       const { data: links, error: roleError } = await adminClient
@@ -72,9 +73,11 @@ Deno.serve(async (req: Request) => {
       for (const link of links || []) {
         const roleName = (link as any).roles?.name;
         if (!roleName) continue;
-        const current = roleMap.get(link.admin_user_id) || [];
+        const userId = adminIdToUserId.get(link.admin_user_id);
+        if (!userId) continue;
+        const current = roleMap.get(userId) || [];
         current.push(roleName);
-        roleMap.set(link.admin_user_id, current);
+        roleMap.set(userId, current);
       }
     }
 
