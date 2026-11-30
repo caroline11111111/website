@@ -1,5 +1,5 @@
 import React,{useEffect,useState} from 'react';
-import {supabase} from '../lib/supabase';
+import {supabase} from './lib/supabase';
 type FaqItem={id:string;label_en:string;label_zh:string;answer_en:string;answer_zh:string};
 type ChatConfig={enabled:boolean;launcher_icon:string;launcher_image?:string;launcher_bg:string;launcher_color:string;launcher_size?:number;launcher_label_en:string;launcher_label_zh:string;title_en:string;title_zh:string;subtitle_en:string;subtitle_zh:string;greeting_en:string;greeting_zh:string;fallback_en:string;fallback_zh:string;faqs:FaqItem[]};
 const DEFAULT_FAQS:FaqItem[]=[
