@@ -19,6 +19,7 @@ import {MyOrderPage} from './components/MyOrderPage';
 import {LoginPage} from './components/LoginPage';
 import {RegisterPage} from './components/RegisterPage';
 import {WhatsAppButton} from './components/WhatsAppButton';
+import {CustomerSupportWidget} from './components/CustomerSupportWidget';
 export function App(){
  const{currencies,defaultCurrency}=useCurrency(); const{language}=useLanguage(); const zh=language==='zh';
  const{currentTheme}=useTheme();
@@ -63,6 +64,6 @@ export function App(){
  {currentTab==='myOrder'&&<MyOrderPage selectedCurrency={selectedCurrency}/>}
  {currentTab==='login'&&<LoginPage onLoginSuccess={()=>setCurrentTab(loginReturnTab)} onNavigateRegister={()=>setCurrentTab('signup')}/>}
  {currentTab==='signup'&&<RegisterPage onRegisterSuccess={()=>setCurrentTab(loginReturnTab)} onNavigateLogin={()=>setCurrentTab('login')}/>}
- </main><Footer selectedCurrency={selectedCurrency} onCurrencyChange={setSelectedCurrency}/><WhatsAppButton/></div>;
+ </main><Footer selectedCurrency={selectedCurrency} onCurrencyChange={setSelectedCurrency}/><WhatsAppButton/><CustomerSupportWidget/></div>;
 }
 export default App;
