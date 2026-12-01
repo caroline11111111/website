@@ -21,11 +21,11 @@ const zipStore = (files: Array<{ name: string; content: string }>) => {
   for (const file of files) {
     const name = encoder.encode(file.name), data = encoder.encode(file.content), crc = crc32(data);
     const lh = new Uint8Array(30 + name.length); const lv = new DataView(lh.buffer);
-    u32(lv,0,0x04034b50); u16(lv,4,20); u16(lv,6,0x0800); u16(lv,8,0); u16(lv,10,0); u16(lv,12,0);
+    u32(lv,0,0x04034b50); u16(lv,4,20); u16(lv,6,0x0800); u16(lv,8,0); u16(lv,10,0); u16(lv,12,0x21);
     u32(lv,14,crc); u32(lv,18,data.length); u32(lv,22,data.length); u16(lv,26,name.length); u16(lv,28,0); lh.set(name,30);
     local.push(lh,data);
     const ch = new Uint8Array(46 + name.length); const cv = new DataView(ch.buffer);
-    u32(cv,0,0x02014b50); u16(cv,4,20); u16(cv,6,20); u16(cv,8,0x0800); u16(cv,10,0); u16(cv,12,0); u16(cv,14,0);
+    u32(cv,0,0x02014b50); u16(cv,4,20); u16(cv,6,20); u16(cv,8,0x0800); u16(cv,10,0); u16(cv,12,0); u16(cv,14,0x21);
     u32(cv,16,crc); u32(cv,20,data.length); u32(cv,24,data.length); u16(cv,28,name.length); u16(cv,30,0); u16(cv,32,0);
     u16(cv,34,0); u16(cv,36,0); u32(cv,38,0); u32(cv,42,offset); ch.set(name,46); central.push(ch); offset += lh.length + data.length;
   }
