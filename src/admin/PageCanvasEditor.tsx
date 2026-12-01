@@ -1,5 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react';
-import {supabase} from '../lib/supabase';
+import {supabase} from './lib/supabase';
 
 type PageKey='about'|'banner';
 type Block={id:string;type:'text'|'image'|'divider'|'spacer'|'shape';text?:string;text_en?:string;text_zh?:string;image_path?:string;alt?:string;size?:'small'|'medium'|'large';shape?:'circle'|'square'|'triangle';align?:'left'|'center'|'right';height?:number;x?:number;y?:number;width?:number;heightPct?:number;fontSize?:number;color?:string;background?:string;mobileX?:number;mobileY?:number;mobileWidth?:number;mobileHeight?:number};
