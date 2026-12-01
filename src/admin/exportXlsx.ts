@@ -1,12 +1,13 @@
 const encoder = new TextEncoder();
 
-const xml = (value: unknown) => String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+const xml = (value: unknown) => String(value ?? '').replace(/[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\uFFFE\\uFFFF]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
 const columnName = (index: number) => { let n = index + 1, out = ''; while (n) { const r = (n - 1) % 26; out = String.fromCharCode(65 + r) + out; n = Math.floor((n - 1) / 26); } return out; };
 const cellXml = (value: unknown, ref: string, header: boolean) => {
   if (value === null || value === undefined || value === '') return '<c r="' + ref + '"' + (header ? ' s="1"' : '') + '/>';
   if (typeof value === 'number' && Number.isFinite(value)) return '<c r="' + ref + '" t="n"' + (header ? ' s="1"' : '') + '><v>' + value + '</v></c>';
   if (typeof value === 'boolean') return '<c r="' + ref + '" t="b"' + (header ? ' s="1"' : '') + '><v>' + (value ? 1 : 0) + '</v></c>';
   const text = typeof value === 'object' ? JSON.stringify(value) : String(value);
+  if (text.length > 32767) throw new Error('A cell contains more than Excel’s 32,767-character limit. Shorten the source text before exporting.');
   return '<c r="' + ref + '" t="inlineStr"' + (header ? ' s="1"' : '') + '><is><t xml:space="preserve">' + xml(text) + '</t></is></c>';
 };
 const crc32 = (bytes: Uint8Array) => {
@@ -50,5 +51,5 @@ export function downloadXlsx(sheetName: string, rows: Array<Record<string, unkno
     { name: 'xl/worksheets/sheet1.xml', content: sheet }
   ];
   const blob = zipStore(files); const url = URL.createObjectURL(blob); const link = document.createElement('a');
-  link.href = url; link.download = filename.endsWith('.xlsx') ? filename : filename + '.xlsx'; document.body.appendChild(link); link.click(); link.remove(); URL.revokeObjectURL(url);
+  link.href = url; link.download = filename.endsWith('.xlsx') ? filename : filename + '.xlsx'; document.body.appendChild(link); link.click(); link.remove(); window.setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
