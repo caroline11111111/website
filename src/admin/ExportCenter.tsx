@@ -33,7 +33,7 @@ export const ExportCenter: React.FC<Props> = ({ permissions, isOwner }) => {
   try {
    let rows: Record<string,unknown>[] = []; const pageSize = 1000;
    for (let offset = 0; ; offset += pageSize) {
-    let query = supabase.from(report.table).select(report.columns).order('created_at',{ascending:true}).range(offset,offset+pageSize-1);
+    let query = supabase.from(report.table).select(report.columns).order('created_at',{ascending:true}).order('id',{ascending:true}).range(offset,offset+pageSize-1);
     if (fromDate) query = query.gte('created_at',isoBound(fromDate));
     if (toDate) query = query.lt('created_at',isoBound(toDate,true));
     const {data,error:queryError} = await query;
@@ -41,7 +41,7 @@ export const ExportCenter: React.FC<Props> = ({ permissions, isOwner }) => {
     const page = (data || []) as Record<string,unknown>[];
     rows = rows.concat(page);
     if (page.length < pageSize) break;
-    if (rows.length >= 50000) throw new Error('This export exceeds 50,000 rows. Please narrow the date range and export again.');
+    if (rows.length > 50000) throw new Error('This export exceeds 50,000 rows. Please narrow the date range and export again.');
    }
    if (!rows.length) throw new Error('No records matched the selected date range.');
    const datePart = new Date().toISOString().slice(0,10);
