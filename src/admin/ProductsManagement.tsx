@@ -390,12 +390,12 @@ export function ProductsManagement({ can }: { can: (permission: string) => boole
         {loading ? <p className="p-6 text-sm text-slate-500">Loading products…</p> : visibleProducts.length === 0 ? <p className="p-6 text-sm text-slate-500">No products found.</p> : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[850px] text-left text-sm">
-              <thead className="bg-slate-100 text-xs uppercase tracking-wide text-slate-600"><tr><th className="p-3">Product</th><th className="p-3">SKU</th><th className="p-3">Price</th><th className="p-3">Stock / Reserved</th><th className="p-3">Status</th><th className="p-3">Actions</th></tr></thead>
+              <thead className="bg-slate-100 text-xs uppercase tracking-wide text-slate-600"><tr><th className="p-3">Product</th><th className="p-3">SKU</th>{can('orders.view') && <th className="p-3">Price</th>}<th className="p-3">Stock / Reserved</th><th className="p-3">Status</th><th className="p-3">Actions</th></tr></thead>
               <tbody>{visibleProducts.map((product) => (
                 <tr key={product.id} className="border-t align-middle">
                   <td className="p-3 font-medium">{product.name}</td>
                   <td className="p-3 text-slate-500">{product.sku}</td>
-                  <td className="p-3 tabular-nums">RM {Number(product.price_myr).toFixed(2)}</td>
+                  {can('orders.view') && <td className="p-3 tabular-nums">RM {Number(product.price_myr).toFixed(2)}</td>}
                   <td className="p-3 tabular-nums">{product.stock_quantity} / {product.reserved_quantity}</td>
                   <td className="p-3"><span className={'rounded-full px-2 py-1 text-xs ' + (product.is_archived ? 'bg-slate-100 text-slate-600' : product.is_published ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700')}>{product.is_archived ? 'Archived' : product.is_published ? 'Published' : 'Draft'}</span></td>
                   <td className="space-x-3 p-3 whitespace-nowrap">
