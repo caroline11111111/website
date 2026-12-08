@@ -43,7 +43,13 @@ export const ExportCenter: React.FC<Props> = ({ permissions, isOwner }) => {
  const [previewRows,setPreviewRows] = useState<Record<string,unknown>[]>([]);
  const [previewBusy,setPreviewBusy] = useState(false);
  const [previewError,setPreviewError] = useState('');
- const available = REPORTS.filter(report => hasPermission(permissions,isOwner,report.permission));
+ const warehouseOnly = permissions.includes('shipments.manage') && !permissions.includes('orders.view') && !isOwner;
+ const available = REPORTS
+  .filter(report => hasPermission(permissions,isOwner,report.permission))
+  .filter(report => !(warehouseOnly && report.key === 'reservations'))
+  .map(report => warehouseOnly && ['products','variants'].includes(report.key)
+    ? {...report,columns:report.columns.split(',').filter(column=>column!=='price_myr').join(',')}
+    : report);
 
  const makeQuery = (report: Report) => {
   let query: any = report.rpc
