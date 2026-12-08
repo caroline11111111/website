@@ -65,7 +65,10 @@ BEGIN
   IF nullif(btrim(p_shipment_number), '') IS NULL THEN
     RAISE EXCEPTION 'Shipment / AWB number is required';
   END IF;
-  IF jsonb_typeof(p_items) <> 'array' OR jsonb_array_length(p_items) = 0 THEN
+  IF p_items IS NULL OR jsonb_typeof(p_items) IS DISTINCT FROM 'array' THEN
+    RAISE EXCEPTION 'Shipment items must be a JSON array';
+  END IF;
+  IF jsonb_array_length(p_items) = 0 THEN
     RAISE EXCEPTION 'Shipment items are required';
   END IF;
 
@@ -278,7 +281,7 @@ BEGIN
     RAISE EXCEPTION 'Permission denied';
   END IF;
 
-  IF p_new_status NOT IN ('shipped','in_transit','delivered','exception') THEN
+  IF p_new_status IS NULL OR p_new_status NOT IN ('shipped','in_transit','delivered','exception') THEN
     RAISE EXCEPTION 'Unsupported shipment status';
   END IF;
 
