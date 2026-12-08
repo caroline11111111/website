@@ -149,6 +149,19 @@ Deno.serve(async (req: Request) => {
   if ((requestedType === "admin") !== Boolean(targetAdmin)) {
     return respond({ error: "The selected account type does not match the account record. Refresh and try again." }, 409);
   }
+  if (targetUserId === authData.user.id) {
+    return respond({ error: "You cannot reset your own password from Account Management." }, 403);
+  }
+  if (targetAdmin) {
+    const { data: targetRoles, error: targetRolesError } = await adminClient
+      .from("admin_user_roles")
+      .select("roles(name)")
+      .eq("admin_user_id", targetAdmin.id);
+    if (targetRolesError) return respond({ error: "Could not verify the target staff role." }, 500);
+    if ((targetRoles || []).some((link: any) => link.roles?.name === "Owner")) {
+      return respond({ error: "Owner accounts are protected and cannot be reset from Account Management." }, 403);
+    }
+  }
 
   const { data: targetData, error: targetError } = await adminClient.auth.admin.getUserById(targetUserId);
   if (targetError || !targetData.user?.email) return respond({ error: "The selected account could not be found." }, 404);
