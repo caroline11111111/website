@@ -78,13 +78,25 @@ export function ProductsManagement({ can }: { can: (permission: string) => boole
     setLoading(true);
     const [productResult, brandResult, categoryResult] = await Promise.all([
       supabase.from('products')
-        .select('id,name,sku,brand_id,category_id,description,price_myr,condition,color,specifications,inventory_mode,stock_quantity,reserved_quantity,weight_grams,is_published,sold_out_display,is_archived,created_at')
+        .select('id,name,sku,brand_id,category_id,description,condition,color,specifications,inventory_mode,stock_quantity,reserved_quantity,weight_grams,is_published,sold_out_display,is_archived,created_at')
         .order('created_at', { ascending: false }),
       supabase.from('brands').select('id,name').eq('is_active', true).order('display_order'),
       supabase.from('categories').select('id,name').eq('is_active', true).order('display_order'),
     ]);
     if (productResult.error) setError(productResult.error.message);
-    else setProducts((productResult.data || []) as ProductRow[]);
+    else {
+      let rows = (productResult.data || []).map((row: any) => ({ ...row, price_myr: 0 })) as ProductRow[];
+      if (can('orders.view') && rows.length) {
+        const { data: priceRows, error: priceError } = await supabase.from('product_currency_prices')
+          .select('product_id,price').eq('currency_code', 'MYR').in('product_id', rows.map((row) => row.id));
+        if (priceError) setError(priceError.message);
+        else {
+          const priceById = new Map((priceRows || []).map((row: any) => [row.product_id, Number(row.price)]));
+          rows = rows.map((row) => ({ ...row, price_myr: Number(priceById.get(row.id) ?? 0) }));
+        }
+      }
+      setProducts(rows);
+    }
     if (brandResult.error) setError(brandResult.error.message);
     else setBrands((brandResult.data || []) as Lookup[]);
     if (categoryResult.error) setError(categoryResult.error.message);
