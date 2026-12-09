@@ -12,14 +12,14 @@ export const CartProvider:React.FC<{children:React.ReactNode}>=({children})=>{
   try{
    const{data:id,error:idError}=await supabase.rpc('get_or_create_my_cart');
    if(idError)throw idError;setCartId(id as string);
-   const{data,error}=await supabase.from('cart_items').select('id,product_id,variant_id,quantity,products(name,price_myr,brands(name),product_images(storage_path,display_order,is_primary)),product_variants(variant_name,variant_value,price_myr)').eq('cart_id',id);
+   const{data,error}=await supabase.from('cart_items').select('id,product_id,variant_id,quantity,products(name,brands(name),product_images(storage_path,display_order,is_primary)),product_variants(variant_name,variant_value)').eq('cart_id',id);
    if(error)throw error;
-   const mapped=await Promise.all((data||[]).map(async(row:any)=>{
+   const productIds=Array.from(new Set((data||[]).map((row:any)=>row.product_id)));const variantIds=Array.from(new Set((data||[]).map((row:any)=>row.variant_id).filter(Boolean)));const[{data:productPriceRows,error:productPriceError},{data:variantPriceRows,error:variantPriceError}]=await Promise.all([productIds.length?supabase.from('product_currency_prices').select('product_id,price').eq('currency_code','MYR').in('product_id',productIds):Promise.resolve({data:[],error:null}),variantIds.length?supabase.from('variant_currency_prices').select('variant_id,price').eq('currency_code','MYR').in('variant_id',variantIds):Promise.resolve({data:[],error:null})]);if(productPriceError)throw productPriceError;if(variantPriceError)throw variantPriceError;const productPriceById=new Map((productPriceRows||[]).map((row:any)=>[row.product_id,Number(row.price)]));const variantPriceById=new Map((variantPriceRows||[]).map((row:any)=>[row.variant_id,Number(row.price)]));const mapped=await Promise.all((data||[]).map(async(row:any)=>{
     const product=row.products||{};const variant=row.product_variants;
     const pics=product.product_images||[];const primary=pics.find((p:any)=>p.is_primary)||pics.sort((a:any,b:any)=>a.display_order-b.display_order)[0];
     const path=primary?.storage_path;
     const image=path?supabase.storage.from('product-images').getPublicUrl(path).data.publicUrl:'';
-    const priceMYR=Number(variant?.price_myr??product.price_myr??0);
+    const rawPrice=variant?variantPriceById.get(row.variant_id):productPriceById.get(row.product_id);if(rawPrice===undefined)throw new Error('Price not configured for a cart item.');const priceMYR=Number(rawPrice);
     const pricesByCurrency:Record<string,number>={MYR:priceMYR};
     return{id:row.id,productId:row.product_id,variantId:row.variant_id,name:product.name+(variant?' · '+variant.variant_name+': '+variant.variant_value:''),brand:product.brands?.name||'',priceMYR,pricesByCurrency,imageUrl:image,quantity:row.quantity};
    }));
