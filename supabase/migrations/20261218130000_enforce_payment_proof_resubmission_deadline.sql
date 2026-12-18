@@ -53,14 +53,16 @@ begin
   where id=p_order_id and user_id=v_user
   for update;
 
-  if not found or v_order.order_status is distinct from 'pending' then
-    raise exception 'Only pending orders can receive a resubmitted payment proof';
+  if not found or v_order.order_status in ('completed','cancelled') then
+    raise exception 'Order not found or closed';
   end if;
 
-  if v_order.payment_status is distinct from 'rejected' then
+  if v_order.payment_status <> 'rejected' then
     raise exception 'Only rejected payments can be resubmitted';
   end if;
 
+  -- Deadline state is checked after locking the order so an administrator's
+  -- extension cannot race with a customer resubmission.
   if v_order.deadline_stage is distinct from 'resubmission'
      or v_order.deadline_status is distinct from 'active'
      or v_order.current_deadline_at is null
@@ -92,7 +94,7 @@ begin
     order_id,payment_proof_id,old_status,new_status,reason,changed_by
   ) values (
     p_order_id,v_id,'rejected','verification_pending',
-    'Customer submitted a new payment proof within the active resubmission window',v_user
+    'Customer submitted a new payment proof',v_user
   );
 
   return v_id;
